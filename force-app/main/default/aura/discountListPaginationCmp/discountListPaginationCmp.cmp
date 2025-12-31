@@ -1,0 +1,71 @@
+<aura:component description="discountListPaginationCmp"
+                implements="force:appHostable,flexipage:availableForAllPageTypes"
+                controller="DiscountListController"
+                access="global">
+
+    <aura:attribute name="isLoading" type="Boolean" default="true"/>
+
+    <aura:attribute name="data" type="Object[]"/>
+    <aura:attribute name="columns" type="List"/>
+    <aura:attribute name="currentPage" type="Integer" default="1"/>
+    <aura:attribute name="pageSize" type="Integer" default="10"/>
+    <aura:attribute name="totalRecords" type="Integer" default="0"/>
+    <aura:attribute name="totalPages" type="Integer" default="1"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <lightning:card title="{!$Label.c.allDiscounts}">
+        <div class="slds-p-around_medium">
+
+            <aura:if isTrue="{!v.isLoading}">
+                <lightning:spinner alternativeText="{!$Label.c.loadingDiscounts}" size="medium" />
+            </aura:if>
+
+            <aura:if isTrue="{! !v.isLoading}">
+                <aura:if isTrue="{!v.data.length > 0}">
+                    <lightning:datatable
+                            keyField="id"
+                            data="{!v.data}"
+                            columns="{!v.columns}"
+                            hideCheckboxColumn="true"
+                            onrowaction="{!c.handleRowAction}"
+                    />
+
+                    <div class="slds-m-top_large slds-grid slds-grid_align-spread">
+
+                        <div class="slds-text-body_small slds-text-color_weak">
+                            {!
+                            $Label.c.labelPage + ' ' +
+                            v.currentPage + ' ' +
+                            $Label.c.labelOf + ' ' +
+                            v.totalPages +
+                            ' (' + v.totalRecords + ' ' + $Label.c.discount + ')'
+                            }
+                        </div>
+
+                        <div>
+                            <lightning:button
+                                    label="{!$Label.c.previous}"
+                                    onclick="{!c.handlePrevious}"
+                                    disabled="{!v.currentPage == 1}"
+                                    variant="neutral"
+                                    class="slds-m-right_x-small"
+                            />
+                            <lightning:button
+                                    label="{!$Label.c.next}"
+                                    onclick="{!c.handleNext}"
+                                    disabled="{!v.currentPage == v.totalPages || v.totalPages == 0}"
+                                    variant="neutral"
+                            />
+                        </div>
+                    </div>
+
+                    <aura:set attribute="else">
+                        <p class="slds-align_absolute-center slds-m-top_medium slds-text-heading_small">{!$Label.c.noDiscountsFound}</p>
+                    </aura:set>
+                </aura:if>
+            </aura:if>
+
+        </div>
+    </lightning:card>
+</aura:component>
