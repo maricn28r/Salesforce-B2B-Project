@@ -1,0 +1,263 @@
+<aura:component access="global"
+                controller="DiscountController">
+    <aura:attribute name="Discount"
+                    type="Discount__c"
+                    default="{ 'sobjectType': 'Discount__c',
+                          'Name': '',
+                          'Type__c': 'Percentage',
+                          'Active__c': false,
+                          'Recursive__c': false,
+                          'Recursive_Occurrence__c': 'Daily',
+                          'Start_Date__c': null,
+                          'End_Date__c': null,
+                          'Occurrance_Day__c': null,
+                          'Occurrence_Time_Start__c': null,
+                          'Occurrence_Time_End__c': null,
+                          'Specific_Day__c': 'First',
+                          'Specific_Date__c': [],
+                          'Special_Type__c': null,
+                          'Percentage_Value__c': null,
+                          'Ammount_Value__c': 0
+                           }"/>
+
+    <aura:attribute name="discountTypeOptions" type="Object[]" default="[]"/>
+    <aura:attribute name="recursiveOccurrence" type="Object[]" default="[]"/>
+    <aura:attribute name="specialType" type="Object[]" default="[]"/>
+    <aura:attribute name="occurrenceDay" type="Object[]" default="[]"/>
+    <aura:attribute name="specificDay" type="Object[]" default="[]"/>
+    <aura:attribute name="specificDate" type="Object[]" default="[]"/>
+
+    <aura:attribute name="availableDays" type="Object[]" default="[]"/>
+    <aura:attribute name="selectedDays" type="Object[]" default="[]"/>
+    <aura:attribute name="availableDates" type="Object[]" default="[]"/>
+    <aura:attribute name="selectedDates" type="Object[]" default="[]"/>
+
+    <aura:attribute name="availableProductWrappers" type="Object[]" default="[]"/>
+    <aura:attribute name="selectedProductWrappers" type="Object[]" default="[]"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <lightning:card title="{!$Label.c.newDiscount}">
+        <aura:set attribute="actions">
+            <lightning:button variant="brand" label="{!$Label.c.save}" onclick="{!c.handleSaveDiscount}"/>
+        </aura:set>
+        <lightning:accordion >
+            <lightning:accordionSection label="{!$Label.c.discount}">
+
+                <lightning:layout >
+                    <lightning:layoutItem size="6" padding="horizontal-medium">
+                        <lightning:input aura:id="discountField" label="{!$Label.c.name}" value="{!v.Discount.Name}" required="true"/>
+                        <lightning:select
+                                name="discountType"
+                                label="Type"
+                                value="{!v.Discount.Type__c}"
+                                required="true">
+                            <aura:iteration items="{!v.discountTypeOptions}" var="opt">
+                                <option value="{!opt.value}">{!opt.label}</option>
+                            </aura:iteration>
+                        </lightning:select>
+
+                        <lightning:layout multipleRows="true">
+                            <aura:if isTrue="{!v.Discount.Type__c == 'Amount'}">
+                                <lightning:layoutItem size="4" padding="horizontal-small">
+                                    <lightning:input
+                                            type="number"
+                                            aura:id="discountField"
+                                            label="{!$Label.c.amountValue}"
+                                            formatter="currency"
+                                            step="0.01"
+                                            value="{!v.Discount.Ammount_Value__c}"/>
+                                </lightning:layoutItem>
+                            </aura:if>
+                            <aura:if isTrue="{!v.Discount.Type__c == 'Percentage'}">
+                                <lightning:layoutItem size="4" padding="horizontal-small">
+                                    <lightning:input
+                                            type="number"
+                                            aura:id="discountField"
+                                            label="{!$Label.c.percentageValue}"
+                                            formatter="percent-fixed"
+                                            step="0.01"
+                                            value="{!v.Discount.Percentage_Value__c}"/>
+                                </lightning:layoutItem>
+                            </aura:if>
+                            <aura:if isTrue="{!v.Discount.Type__c == 'Special'}">
+                                <lightning:select
+                                        name="specialType"
+                                        label="{!$Label.c.specialType}"
+                                        value="{!v.Discount.Special_Type__c}"
+                                        required="false">
+                                    <aura:iteration items="{!v.specialType}" var="opt">
+                                        <option value="{!opt.value}">{!opt.label}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </aura:if>
+                        </lightning:layout>
+                        <lightning:input type="checkbox" label="{!$Label.c.active}" checked="{!v.Discount.Active__c}"/>
+                        <lightning:input type="date" aura:id="discountField" label="{!$Label.c.startDate}" value="{!v.Discount.Start_Date__c}"/>
+                        <lightning:input type="date" aura:id="discountField" label="{!$Label.c.endDate}" value="{!v.Discount.End_Date__c}"/>
+                        <lightning:input type="checkbox" label="{!$Label.c.recursive}" checked="{!v.Discount.Recursive__c}"/>
+                    </lightning:layoutItem>
+
+                    <lightning:layoutItem size="6" padding="horizontal-small">
+
+                        <aura:if isTrue="{!v.Discount.Recursive__c == true }">
+                            <lightning:select
+                                    name="recursiveOccurrence"
+                                    label="{!$Label.c.recursiveOccurrence}"
+                                    value="{!v.Discount.Recursive_Occurrence__c}"
+                                    required="false">
+                                <aura:iteration items="{!v.recursiveOccurrence}" var="opt">
+                                    <option value="{!opt.value}">{!opt.label}</option>
+                                </aura:iteration>
+                            </lightning:select>
+
+                            <aura:if isTrue="{!v.Discount.Recursive_Occurrence__c == 'Daily' }">
+                                <lightning:layout multipleRows="true">
+                                    <lightning:layoutItem size="4" padding="horizontal-small">
+                                        <lightning:input
+                                                type="time"
+                                                aura:id="discountField"
+                                                label="{!$Label.c.occurrenceTimeStart}"
+                                                value="{!v.Discount.Occurrence_Time_Start__c}"/>
+                                    </lightning:layoutItem>
+                                    <lightning:layoutItem size="4" padding="horizontal-small">
+                                        <lightning:input
+                                                type="time"
+                                                aura:id="discountField"
+                                                label="{!$Label.c.occurrenceTimeEnd}"
+                                                value="{!v.Discount.Occurrence_Time_End__c}"/>
+                                    </lightning:layoutItem>
+                                </lightning:layout>
+                            </aura:if>
+
+                            <aura:if isTrue="{!v.Discount.Recursive_Occurrence__c == 'Monthly Specific Day' }">
+                                <lightning:select name="specificDay"
+                                                  label="{!$Label.c.specificDay}"
+                                                  value="{!v.Discount.Specific_Day__c}"
+                                                  required="false">
+                                    <aura:iteration items="{!v.specificDay}" var="opt">
+                                        <option value="{!opt.value}">{!opt.label}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </aura:if>
+
+                            <aura:if isTrue="{!v.Discount.Recursive_Occurrence__c == 'Weekly' || v.Discount.Recursive_Occurrence__c == 'Monthly Specific Day' }">
+                                <div class="slds-form-element slds-m-bottom_medium">
+                                    <label class="slds-form-element__label">{!$Label.c.occurrenceDays}</label>
+                                    <lightning:layout>
+
+                                        <lightning:layoutItem size="6" class="slds-border_right slds-p-right_small">
+                                            <h3 class="slds-text-title_bold slds-m-bottom_x-small">{!$Label.c.available}</h3>
+                                            <div style="height: 150px; overflow-y: auto; border: 1px solid #ddd;">
+                                                <ul class="slds-list_vertical slds-list_dotted">
+                                                    <aura:iteration items="{!v.availableDays}" var="day">
+                                                        <li class="slds-list__item slds-grid slds-grid_align-spread">
+                                                            <span>{!day.label}</span>
+                                                            <lightning:buttonIcon
+                                                                    iconName="utility:right"
+                                                                    variant="border-filled"
+                                                                    size="x-small"
+                                                                    alternativeText="{!$Label.c.addMsg}"
+                                                                    onclick="{!c.moveOption}"
+                                                                    name="{!day.value}"
+                                                                    title="Occurrance_Day__c" />
+                                                        </li>
+                                                    </aura:iteration>
+                                                </ul>
+                                            </div>
+                                        </lightning:layoutItem>
+
+                                        <lightning:layoutItem size="6" class="slds-p-left_small">
+                                            <h3 class="slds-text-title_bold slds-m-bottom_x-small">{!$Label.c.selected}</h3>
+                                            <div style="height: 150px; overflow-y: auto; border: 1px solid #ddd;">
+                                                <ul class="slds-list_vertical slds-list_dotted">
+                                                    <aura:iteration items="{!v.selectedDays}" var="day">
+                                                        <li class="slds-list__item slds-grid slds-grid_align-spread">
+                                                            <span>{!day.label}</span>
+                                                            <lightning:buttonIcon
+                                                                    iconName="utility:left"
+                                                                    variant="border-filled"
+                                                                    size="x-small"
+                                                                    alternativeText="{!$Label.c.delete}"
+                                                                    onclick="{!c.moveOption}"
+                                                                    name="{!day.value}"
+                                                                    title="Occurrance_Day__c" />
+                                                        </li>
+                                                    </aura:iteration>
+                                                </ul>
+                                            </div>
+                                        </lightning:layoutItem>
+
+                                    </lightning:layout>
+                                </div>
+                            </aura:if>
+
+
+
+                            <aura:if isTrue="{!v.Discount.Recursive_Occurrence__c == 'Monthly Specific Date' }">
+                                <div class="slds-form-element slds-m-bottom_medium">
+                                    <label class="slds-form-element__label">{!$Label.c.occurrenceDays}</label>
+                                    <lightning:layout>
+
+                                        <lightning:layoutItem size="6" class="slds-border_right slds-p-right_small">
+                                            <h3 class="slds-text-title_bold slds-m-bottom_x-small">{!$Label.c.available}</h3>
+                                            <div style="height: 150px; overflow-y: auto; border: 1px solid #ddd;">
+                                                <ul class="slds-list_vertical slds-list_dotted">
+                                                    <aura:iteration items="{!v.availableDates}" var="day">
+                                                        <li class="slds-list__item slds-grid slds-grid_align-spread">
+                                                            <span>{!day.label}</span>
+                                                            <lightning:buttonIcon
+                                                                    iconName="utility:right"
+                                                                    variant="border-filled"
+                                                                    size="x-small"
+                                                                    alternativeText="{!$Label.c.addMsg}"
+                                                                    onclick="{!c.moveOption}"
+                                                                    name="{!day.value}"
+                                                                    title="Specific_Date__c" />
+                                                        </li>
+                                                    </aura:iteration>
+                                                </ul>
+                                            </div>
+                                        </lightning:layoutItem>
+
+                                        <lightning:layoutItem size="6" class="slds-p-left_small">
+                                            <h3 class="slds-text-title_bold slds-m-bottom_x-small">{!$Label.c.selected}</h3>
+                                            <div style="height: 150px; overflow-y: auto; border: 1px solid #ddd;">
+                                                <ul class="slds-list_vertical slds-list_dotted">
+                                                    <aura:iteration items="{!v.selectedDates}" var="day">
+                                                        <li class="slds-list__item slds-grid slds-grid_align-spread">
+                                                            <span>{!day.label}</span>
+                                                            <lightning:buttonIcon
+                                                                    iconName="utility:left"
+                                                                    variant="border-filled"
+                                                                    size="x-small"
+                                                                    alternativeText="{!$Label.c.delete}"
+                                                                    onclick="{!c.moveOption}"
+                                                                    name="{!day.value}"
+                                                                    title="Specific_Date__c" />
+                                                        </li>
+                                                    </aura:iteration>
+                                                </ul>
+                                            </div>
+                                        </lightning:layoutItem>
+
+                                    </lightning:layout>
+                                </div>
+                            </aura:if>
+
+
+                        </aura:if>
+                    </lightning:layoutItem>
+                </lightning:layout>
+            </lightning:accordionSection>
+
+            <lightning:accordionSection  label="{!$Label.c.relatedProducts}">
+                <lightning:layoutItem size="12" padding="horizontal-big">
+                    <c:discountProductSelectorExtended selectedProductWrappers="{!v.selectedProductWrappers}"/>
+<!--                    <c:DiscountProductSelectorCmp selectedProductWrappers="{!v.selectedProductWrappers}" />-->
+                </lightning:layoutItem>
+            </lightning:accordionSection>
+        </lightning:accordion>
+
+    </lightning:card>
+</aura:component>

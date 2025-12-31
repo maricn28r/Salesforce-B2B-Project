@@ -1,0 +1,43 @@
+<aura:component description="discountGlobalSettingsComp"
+                implements="flexipage:availableForAllPageTypes,force:hasRecordId,force:hasSObjectName"
+                controller="DiscountGlobalSettingsController"
+                access="global">
+
+    <aura:attribute name="settings" type="Discount_Strategy_Setting__mdt" default="{}"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <lightning:card title="{!$Label.c.globalSettings}"
+                    iconName="utility:settings"> <aura:set attribute="actions">
+            <lightning:button
+                    variant="brand"
+                    label="{!$Label.c.save}"
+                    onclick="{!c.handleSaveSettings}"/>
+        </aura:set>
+
+        <div class="slds-p-around_medium">
+
+            <lightning:layout multipleRows="true">
+
+                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                    <lightning:select
+                            label="{!$Label.c.aggregationStrategy}"
+                            value="{!v.settings.Aggregation_Strategy__c}">
+                            <option value="Cumulative">Cumulative</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Company">Company</option>
+                    </lightning:select>
+                </lightning:layoutItem>
+
+                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                    <lightning:input
+                            type="number"
+                            label="{!$Label.c.priceFloorPercentage}"
+                            value="{!v.settings.Price_Floor_Percentage__c}"
+                            formatter="percent-fixed"
+                            step="0.01"
+                            min="0" max="100" /> </lightning:layoutItem>
+
+            </lightning:layout>
+        </div>
+    </lightning:card>
+</aura:component>

@@ -1,0 +1,27 @@
+<aura:component access="global" implements="force:appHostable,flexipage:availableForAllPageTypes">
+
+    <lightning:card title="{!$Label.c.discountManager}">
+
+        <lightning:tabset>
+            <lightning:tab label="{!$Label.c.allDiscounts}">
+                <div class="slds-p-around_medium">
+                    <c:discountListPaginationCmp />
+                </div>
+            </lightning:tab>
+
+            <lightning:tab label="{!$Label.c.newDiscount}">
+                <div class="slds-p-around_medium">
+                    <c:discountCreationCmp />
+                </div>
+            </lightning:tab>
+
+            <lightning:tab label="{!$Label.c.globalSettings}">
+                <div class="slds-p-around_medium">
+                    <c:discountGlobalSettingsComp />
+                </div>
+            </lightning:tab>
+        </lightning:tabset>
+
+    </lightning:card>
+
+</aura:component>

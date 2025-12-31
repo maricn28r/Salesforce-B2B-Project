@@ -17,3 +17,10 @@ package.xml
 **/tsconfig*.json
 **/*.tsbuildinfo
 **/eslint.config.mjs
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Illuminated Cloud
+.idea/illuminatedCloud.xml

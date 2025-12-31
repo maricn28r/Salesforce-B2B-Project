@@ -1,59 +1,52 @@
 <template>
-    <lightning-card title="Create Order from Opportunity">
-        <div class="slds-m-around_medium">
-            
+    <lightning-card title={labels.cardTitle}> <div class="slds-m-around_medium">
             <template if:true={isLoading}>
-                <lightning-spinner size="medium"></lightning-spinner>
+                <lightning-spinner size="medium" alternative-text="Loading"></lightning-spinner>
             </template>
             
             <template if:true={isSearching}>
-                
-                <div class="slds-grid slds-wrap slds-gutters_small">  
+                <div class="slds-grid slds-wrap slds-gutters_small">
                     <div class="slds-col slds-size_1-of-1 slds-medium-size_6-of-12">
                         <lightning-input
                             type="search"
-                            label="Product Search"
-                            value={searchTerm}
+                            label={labels.searchField} value={searchTerm}
                             onchange={handleSearchChange}
-                            placeholder="Search by Name or Code"
-                        ></lightning-input>
+                            placeholder={labels.searchPlaceholder} ></lightning-input>
                     </div>
-
                     <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
                         <lightning-combobox
                             name="category"
-                            label="Category Filter"
-                            value={selectedCategory}
+                            label={labels.categoryFilter} value={selectedCategory}
                             placeholder="Select Category"
                             options={productCategories}
                             onchange={handleCategoryChange}
                         ></lightning-combobox>
                     </div>
-
                     <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-align-bottom">
                         <lightning-button
-                            label="Search Products"
-                            variant="brand"
+                            label={labels.searchButton} variant="brand"
                             onclick={handleSearch}
                             class="slds-m-top_large"
                         ></lightning-button>
                     </div>
                 </div>
-                
                 <div class="slds-m-top_large">
-                    <h3 class="slds-text-heading_small slds-m-bottom_small">Search Results ({totalRecords} total, Page {pageNumber} of {totalPages})</h3>
-                    
-                    <lightning-datatable
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                        {labels.searchResultsHeader} ({totalRecords} {labels.total}, {labels.page} {pageNumber} {labels.of} {totalPages})
+                    </h3> <lightning-datatable
                         key-field="id"
                         data={productList}
                         columns={columns}
-                        show-row-number-column
+                        onrowselection={handleRowSelection}
+                        oncellchange={handleCellChange}
                         max-row-selection="100"
-                        onrowselection={handleRowSelection} ></lightning-datatable>
-
+                        selected-rows={preSelectedRows} 
+                        resize-column-disabled >
+                    </lightning-datatable>
+                    
                     <div class="slds-grid slds-grid_align-spread slds-m-top_small">
                         <lightning-button
-                            label="Previous"
+                            label="Previous" 
                             onclick={handlePrevious}
                             disabled={isFirstPage}
                         ></lightning-button>
@@ -66,74 +59,135 @@
                 </div> 
             </template>
 
-            <template if:true={isReviewing}>
-                <h3 class="slds-text-heading_large slds-m-bottom_medium">Order Review ({selectedProducts.length} Items)</h3>
-                
-                <div class="slds-box">
-                    <template for:each={selectedProducts} for:item="item">
-                        <div key={item.productId} class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-vertical_small slds-border_bottom">
-                            
-                            <div class="slds-col slds-size_5-of-12 slds-p-around_small">
+        <template if:true={isReviewing}>
+            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                {labels.reviewHeader} ({selectedProducts.length} {labels.items})
+            </h3>
+            <div class="slds-box slds-theme_shade">
+                <template for:each={selectedProducts} for:item="item">
+                    <div key={item.productId} class="slds-box slds-m-vertical_small slds-p-vertical_xx-small slds-theme_default">
+
+                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_small">
+                            <div class="slds-col slds-size_9-of-12 slds-p-around_small">
                                 <p class="slds-text-heading_small">{item.name}</p>
-                                <p class="slds-text-body_small slds-text-color_weak">{item.productCode}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">{labels.category} : {item.family}</p>
+
+                                <template if:true={item.discountName}>
+                                    <p class="slds-text-title slds-text-color_success slds-m-top_x-small">
+                                        {labels.discount}: <strong>{item.discountName}</strong>
+                                    </p>
+                                </template>
                             </div>
-                            
-                            <div class="slds-col slds-size_3-of-12 slds-p-around_small">
-                                <lightning-input
-                                    label="Quantity"
-                                    type="number"
-                                    name={item.productId}
-                                    value={item.quantity}
-                                    min="1"
-                                    step="1"
-                                    onchange={handleQuantityChange} ></lightning-input>
-                            </div>
-                            
-                            <div class="slds-col slds-size_2-of-12 slds-p-around_small">
+
+                            <div class="slds-col slds-size_3-of-12 slds-p-around_small slds-text-align_right">
                                 <lightning-button-icon
-                                    icon-name="utility:delete"
-                                    alternative-text="Remove"
-                                    title="Remove item from order"
-                                    name={item.productId}
-                                    onclick={handleRemoveItem} ></lightning-button-icon>
+                                        icon-name="utility:delete"
+                                        alternative-text={labels.remove}
+                                        title={labels.remove}
+                                        onclick={handleRemoveItem}
+                                        name={item.productId} >
+                                </lightning-button-icon>
                             </div>
+                        </div>
+
+                        <div class="slds-grid slds-wrap slds-p-horizontal_small slds-m-top_small slds-border_top slds-p-top_small">
+
+                            <template if:true={item.discountName}>
+                                <div class="slds-col slds-size_3-of-12 slds-p-around_x-small">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.quantity}</span><br/>
+                                    <lightning-formatted-number value={item.quantity} maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_3-of-12 slds-p-around_x-small">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.basePrice}:</span><br/>
+                                    <lightning-formatted-number value={item.unitPrice} format-style="currency"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_3-of-12 slds-p-around_x-small">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.discountedPrice}:</span><br/>
+                                    <lightning-formatted-number value={item.unitPriceDiscounted} format-style="currency"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_3-of-12 slds-p-around_x-small ">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.totalDiscounted}:</span><br/>
+                                    <lightning-formatted-number class="slds-text-title_bold" value={item.totalPriceDiscounted} format-style="currency"></lightning-formatted-number>
+                                </div>
+                            </template>
+
+                            <template if:false={item.discountName}>
+                                <div class="slds-col slds-size_4-of-12 slds-p-around_x-small">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.quantity}</span><br/>
+                                    <lightning-formatted-number value={item.quantity} maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_4-of-12 slds-p-around_x-small">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.basePrice}:</span><br/>
+                                    <lightning-formatted-number value={item.unitPrice} format-style="currency"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_4-of-12 slds-p-around_x-small ">
+                                    <span class="slds-text-title slds-text-color_weak">{labels.total}:</span><br/>
+                                    <lightning-formatted-number value={item.totalPriceDiscounted} format-style="currency"></lightning-formatted-number>
+                                </div>
+                            </template>
 
                         </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="slds-box slds-m-top_large slds-grid slds-wrap slds-theme_shade">
+
+                <template if:true={cartTotalDiscountAmount}>
+                    <div class="slds-col slds-size_6-of-12 slds-text-heading_small slds-p-around_small">
+                        {labels.totalDiscountAmount}
+                    </div>
+                    <div class="slds-col slds-size_6-of-12 slds-text-heading_small slds-text-align_right slds-p-around_small slds-text-color_success">
+                        <lightning-formatted-number value={cartTotalDiscountAmount} format-style="currency"></lightning-formatted-number>
+                    </div>
+                </template>
+
+                <div class="slds-col slds-size_6-of-12 slds-text-heading_medium slds-p-around_small">
+                    <template if:true={cartTotalDiscountAmount}>
+                        {labels.totalDiscounted}
+                    </template>
+                    <template if:false={cartTotalDiscountAmount}>
+                        {labels.total}
                     </template>
                 </div>
-            </template>
 
+                <div class="slds-col slds-size_6-of-12 slds-text-heading_medium slds-text-align_right slds-p-around_small">
+                    <lightning-formatted-number value={cartTotalDiscounted} format-style="currency"></lightning-formatted-number>
+                </div>
+            </div>
+        </template>
         </div>
-        
-        <div slot="footer" class="slds-modal__footer">
-            <template if:true={isSearching}>
-                <lightning-button 
-                    variant="neutral" 
-                    label="Cancel" 
-                    onclick={handleClose}
-                    class="slds-m-right_x-small"
-                ></lightning-button>
-                <lightning-button
-                    label="Next: Review Order"
-                    variant="brand"
-                    onclick={handleNextStep}
-                ></lightning-button>
-            </template>
-            
-            <template if:true={isReviewing}>
-                <lightning-button 
-                    variant="neutral" 
-                    label="Back to Search" 
-                    onclick={handleBackToSearch}
-                    class="slds-m-right_x-small"
-                ></lightning-button>
-                <lightning-button
-                    label="Create Order"
-                    variant="brand"
-                    onclick={handleCreateOrder}
-                ></lightning-button>
-            </template>
+
+        <div slot="footer">
+            <div class="slds-grid slds-grid_align-end">
+                <template if:true={isSearching}>
+                    <lightning-button
+                        variant="neutral"
+                        label={labels.cancel}
+                        onclick={handleClose}
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                    <lightning-button
+                        label={labels.nextStep}
+                        variant="brand"
+                        onclick={handleNextStep}
+                    ></lightning-button>
+                </template>
+
+                <template if:true={isReviewing}>
+                    <lightning-button
+                        variant="neutral"
+                        label={labels.back}
+                        onclick={handleBackToSearch}
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                    <lightning-button
+                        label={labels.createOrder}
+                        variant="brand"
+                        onclick={handleCreateOrder}
+                    ></lightning-button>
+                </template>
+            </div>
         </div>
-        
     </lightning-card>
 </template>

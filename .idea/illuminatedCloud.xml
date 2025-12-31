@@ -4,10 +4,10 @@
     <option name="connections">
       <list>
         <IlluminatedCloudConnection>
-          <option name="connectionName" value="trailheadDev" />
+          <option name="connectionName" value="FirstMainOrg" />
           <option name="connectionType" value="OAUTH" />
           <option name="defaultModuleName" value="forceLimits" />
-          <option name="offlineSymbolTablePath" value="$PROJECT_DIR$/IlluminatedCloud/trailheadDev/OfflineSymbolTable.zip" />
+          <option name="offlineSymbolTablePath" value="$PROJECT_DIR$/IlluminatedCloud/FirstMainOrg/OfflineSymbolTable.zip" />
         </IlluminatedCloudConnection>
       </list>
     </option>
